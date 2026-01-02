@@ -6,6 +6,7 @@ License: MIT
 """
 
 import sys, json, requests, logging
+import html
 from datetime import datetime
 
 LOG_FILE    = '/var/ossec/logs/integrations.log'
@@ -14,7 +15,7 @@ USER_AGENT  = 'Wazuh-Teams-Integration/2.0'
 class Integration:
     def __init__(self, alert_file, webhook_url, level):
         self.alert_file = alert_file
-        self.webhook_url = webhook_url
+        self.webhook_url = html.unescape(webhook_url)
         self.level = level
         self._setup_logging()
 
@@ -34,9 +35,6 @@ class Integration:
         # Validate input parameters for alert file, webhook URL, and level
         if not self.alert_file.endswith('.alert'):
             self.logger.error(f"Invalid alert file: {self.alert_file}")
-            return False
-        if 'logic.azure.com' not in self.webhook_url:
-            self.logger.error(f"Invalid webhook URL: {self.webhook_url}")
             return False
         if not isinstance(self.level, int):
             self.logger.error(f"Invalid level: {self.level}")
